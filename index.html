@@ -111,7 +111,7 @@ a{text-decoration:none;color:inherit}
 .footer-btn.primary:hover{background:var(--accent2)}
 
 /* FLOATING BUTTONS */
-.fab-group{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;align-items:flex-end;z-index:300}
+.fab-group{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;align-items:flex-end;z-index:1000}
 .fab-btn{display:inline-flex;align-items:center;justify-content:center;gap:0;width:46px;height:46px;padding:0;border-radius:12px;font-size:.78rem;font-weight:700;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.35);transition:width .25s ease,padding .25s ease,gap .25s ease,opacity .2s,transform .15s;overflow:hidden}
 .fab-btn:hover{opacity:.92;transform:translateY(-2px)}
 .fab-icon{font-size:1.1rem;line-height:1;flex-shrink:0}
@@ -135,7 +135,7 @@ a{text-decoration:none;color:inherit}
 }
 
 /* MAINTENANCE OVERLAY */
-#maintenanceOverlay{position:fixed;inset:0;z-index:9999;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:32px}
+#maintenanceOverlay{position:fixed;inset:0;z-index:900;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:32px}
 #maintenanceOverlay .mo-icon{font-size:3.5rem}
 #maintenanceOverlay .mo-title{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
 #maintenanceOverlay .mo-ket{color:var(--muted);max-width:480px;line-height:1.6;font-size:.95rem}
@@ -174,7 +174,7 @@ a{text-decoration:none;color:inherit}
 <!-- MAINTENANCE OVERLAY -->
 <div id="maintenanceOverlay">
   <div class="mo-icon">🔧</div>
-  <div class="mo-title">Sedang Maintenance</div>
+  <div class="mo-title" id="maintTitle">Sedang Maintenance</div>
   <div class="mo-ket" id="maintKet"></div>
   <div class="mo-cd" id="maintCd"></div>
   <div class="mo-cd-label" id="maintCdLabel" style="display:none">estimasi selesai</div>
@@ -382,6 +382,7 @@ a{text-decoration:none;color:inherit}
     if(maint.enabled){
       const ov=document.getElementById('maintenanceOverlay');
       ov.style.display='flex';
+      document.getElementById('maintTitle').textContent=maint.judul||'Sedang Maintenance';
       if(maint.keterangan) document.getElementById('maintKet').textContent=maint.keterangan;
       if(maint.targetAt){
         const cdEl=document.getElementById('maintCd');
