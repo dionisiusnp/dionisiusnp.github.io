@@ -708,17 +708,7 @@ body.is-admin .project-access, body.is-viewer .project-access{display:flex!impor
     <div class="gate-ico">🏢</div>
     <div class="gate-org" id="gateOrg">—</div>
 
-    <!-- Maintenance mode -->
-    <div id="gateMaintenanceSection" style="display:none;flex-direction:column;align-items:center;gap:10px;text-align:center">
-      <div style="font-size:2.5rem;margin-bottom:4px">🔧</div>
-      <div id="gateMaintenanceJudul" style="font-size:1rem;font-weight:800;color:var(--text)">Sedang Maintenance</div>
-      <div id="gateMaintenanceKet" style="font-size:.82rem;color:var(--dim);max-width:280px;line-height:1.5"></div>
-      <div id="gateMaintenanceCd" style="display:none;font-size:1.6rem;font-weight:900;font-family:monospace;color:var(--accent);letter-spacing:.08em;margin:4px 0"></div>
-      <div id="gateMaintenanceCdLabel" style="display:none;font-size:.7rem;color:var(--dim)">Estimasi kembali normal</div>
-      <button id="gateToStaff" style="margin-top:8px;background:none;border:none;color:var(--dim);font-size:.7rem;cursor:pointer;text-decoration:underline;padding:4px 8px">Staff? Masuk di sini</button>
-    </div>
-
-    <!-- Staff mode -->
+    <!-- Staff login -->
     <div id="gateStaffSection">
       <div class="gate-sub">Masukkan kode akses untuk melanjutkan</div>
       <div class="pw-wrap">
@@ -1406,35 +1396,6 @@ window.addEventListener('beforeunload',()=>{
     gate.classList.add('hidden'); applyRole(); return;
   }
 
-  /* Maintenance mode */
-  const maint=db.settings?.maintenance||{};
-  if(maint.enabled){
-    document.getElementById('gateStaffSection').style.display='none';
-    const ms=document.getElementById('gateMaintenanceSection');
-    ms.style.display='flex';
-    document.getElementById('gateMaintenanceJudul').textContent=maint.judul||'Sedang Maintenance';
-    document.getElementById('gateMaintenanceKet').textContent=maint.keterangan||'';
-    if(maint.targetAt){
-      const cdEl=document.getElementById('gateMaintenanceCd');
-      const cdLabel=document.getElementById('gateMaintenanceCdLabel');
-      cdEl.style.display='block'; cdLabel.style.display='block';
-      cdLabel.textContent=maint.cdLabel||'Estimasi kembali normal';
-      function updateMaintCd(){
-        const diff=new Date(maint.targetAt)-new Date();
-        if(diff<=0){ cdEl.textContent='Segera kembali'; return; }
-        const d=Math.floor(diff/86400000);
-        const h=Math.floor((diff%86400000)/3600000);
-        const m=Math.floor((diff%3600000)/60000);
-        const s=Math.floor((diff%60000)/1000);
-        cdEl.textContent=d>0?`${d}h ${String(h).padStart(2,'0')}j ${String(m).padStart(2,'0')}m`:`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-      }
-      updateMaintCd(); setInterval(updateMaintCd,1000);
-    }
-    document.getElementById('gateToStaff').addEventListener('click',()=>{
-      ms.style.display='none';
-      document.getElementById('gateStaffSection').style.display='';
-    });
-  }
 
   /* Password toggle — staff */
   document.getElementById('gatePwToggle').addEventListener('click',()=>{
