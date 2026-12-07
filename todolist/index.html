@@ -9402,7 +9402,7 @@ function renderRundown(){
     view.appendChild(toolbar);
 
     const grid=document.createElement('div');
-    grid.style='display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:18px;overflow-y:auto;flex:1';
+    grid.style='display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:18px;overflow-y:auto;flex:1;align-items:start;align-content:start';
 
     if(!rundowns.length){
       grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--dim);font-size:.82rem">${isAdmin?'Belum ada rundown. Klik ＋ untuk membuat.':'Belum ada rundown.'}</div>`;
