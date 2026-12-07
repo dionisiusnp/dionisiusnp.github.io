@@ -9500,8 +9500,39 @@ function renderRundown(){
 
   // Inline edit existing rows
   if(isAdmin){
+    // Live recalc times without re-render
+    function rwdLiveRecalc(){
+      const rows=[...table.querySelectorAll('[data-row-id]')];
+      const mulaiParts=(rwd.mulaiAt||'08:00').split(':').map(Number);
+      let cur=(mulaiParts[0]||8)*60+(mulaiParts[1]||0);
+      let totalMinsLive=0;
+      rows.forEach(tr=>{
+        const dur=parseInt(tr.querySelector('input[data-field="durasi"]')?.value)||0;
+        const startM=cur, endM=cur+dur;
+        cur=endM; totalMinsLive+=dur;
+        const cells=tr.querySelectorAll('td');
+        // col index: 0=#, 1=judul, 2=durasi, 3=pic, 4=mulai, 5=selesai
+        if(cells[4]) cells[4].textContent=minsToTime(startM);
+        if(cells[5]) cells[5].textContent=minsToTime(endM);
+      });
+      // Update total row
+      const totalRow=table.querySelector('tfoot tr, tbody tr:last-child');
+      if(totalRow){
+        const tds=totalRow.querySelectorAll('td');
+        if(tds[2]) tds[2].textContent=fmtDurasi(totalMinsLive);
+        if(tds[5]) tds[5].textContent=minsToTime((mulaiParts[0]||8)*60+(mulaiParts[1]||0)+totalMinsLive);
+      }
+      // Update summary bar
+      const sumSpans=summary.querySelectorAll('span');
+      if(sumSpans[1]) sumSpans[1].innerHTML=`⏱ Total: <strong>${fmtDurasi(totalMinsLive)}</strong>`;
+      if(sumSpans[2]) sumSpans[2].innerHTML=`🏁 Estimasi selesai: <strong style="color:var(--accent)">${minsToTime((mulaiParts[0]||8)*60+(mulaiParts[1]||0)+totalMinsLive)}</strong>`;
+    }
+
     table.querySelectorAll('[data-row-id]').forEach(tr=>{
       tr.querySelectorAll('input[data-field]').forEach(inp=>{
+        // Live preview on input (durasi only)
+        if(inp.dataset.field==='durasi') inp.addEventListener('input', rwdLiveRecalc);
+        // Save on change (blur/Enter)
         inp.addEventListener('change',()=>{
           const item=(rwd.items||[]).find(i=>i.id===tr.dataset.rowId);
           if(!item) return;
