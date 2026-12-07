@@ -1418,6 +1418,7 @@ window.addEventListener('beforeunload',()=>{
       const cdEl=document.getElementById('gateMaintenanceCd');
       const cdLabel=document.getElementById('gateMaintenanceCdLabel');
       cdEl.style.display='block'; cdLabel.style.display='block';
+      cdLabel.textContent=maint.cdLabel||'Estimasi kembali normal';
       function updateMaintCd(){
         const diff=new Date(maint.targetAt)-new Date();
         if(diff<=0){ cdEl.textContent='Segera kembali'; return; }
@@ -5231,6 +5232,10 @@ function renderSettings(){
         <div class="settings-row-label">Estimasi Selesai <span style="font-weight:400;color:var(--dim)">(opsional)</span></div>
         <input type="datetime-local" id="maintTarget" value="${maintData.targetAt||''}" style="padding:5px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--text);font-size:.82rem">
       </div>
+      <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <div class="settings-row-label">Label Countdown <span style="font-weight:400;color:var(--dim)">(opsional)</span></div>
+        <input id="maintCdLabel" type="text" value="${esc(maintData.cdLabel||'')}" placeholder="Estimasi kembali normal" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--text);font-size:.82rem;font-family:inherit">
+      </div>
     </div>
   `;
   const maintToggle=cardMaint.querySelector('#toggleMaint');
@@ -5248,6 +5253,7 @@ function renderSettings(){
     db.settings.maintenance.judul=cardMaint.querySelector('#maintJudul').value.trim();
     db.settings.maintenance.keterangan=cardMaint.querySelector('#maintKet').value.trim();
     db.settings.maintenance.targetAt=cardMaint.querySelector('#maintTarget').value||'';
+    db.settings.maintenance.cdLabel=cardMaint.querySelector('#maintCdLabel').value.trim();
     save();
     const ok=document.createElement('span');
     ok.textContent=' ✓ Tersimpan'; ok.style.cssText='color:var(--green);font-size:.78rem;margin-left:8px';

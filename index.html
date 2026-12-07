@@ -388,6 +388,7 @@ a{text-decoration:none;color:inherit}
         const cdEl=document.getElementById('maintCd');
         const cdLbl=document.getElementById('maintCdLabel');
         cdEl.style.display='block'; cdLbl.style.display='block';
+        cdLbl.textContent=maint.cdLabel||'estimasi selesai';
         function updateMaintCd(){
           const rem=new Date(maint.targetAt)-Date.now();
           if(rem<=0){cdEl.textContent='Segera selesai…';return;}
