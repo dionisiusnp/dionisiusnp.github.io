@@ -202,6 +202,20 @@ export default {
         };
       }
 
+      function mergeRundownAcara(gr = [], br = []) {
+        const gMap = new Map(gr.map(r => [r.id, r]));
+        const bMap = new Map(br.map(r => [r.id, r]));
+        const ids = new Set([...gMap.keys(), ...bMap.keys()]);
+        return [...ids].map(id => {
+          const g = gMap.get(id), b = bMap.get(id);
+          if (!g) return b;
+          if (!b) return g;
+          const winner = (b.updatedAt || 0) >= (g.updatedAt || 0) ? b : g;
+          // items: browser always wins (urutan rundown penting)
+          return { ...g, ...winner, items: b.items || g.items || [] };
+        });
+      }
+
       const merged = {
         ...gistDb,
         ...browserDb,
@@ -224,6 +238,8 @@ export default {
         brackets:   mergeArr(gistDb.brackets || [], browserDb.brackets || []),
         kas:        mergeArr(gistDb.kas || [], browserDb.kas || []),
         papanTulis: mergeArr(gistDb.papanTulis || [], browserDb.papanTulis || []),
+        hitungMundur: mergeArr(gistDb.hitungMundur || [], browserDb.hitungMundur || []),
+        rundownAcara: mergeRundownAcara(gistDb.rundownAcara || [], browserDb.rundownAcara || []),
         settings:   browserDb.settings,
         orgName:    browserDb.orgName,
       };
@@ -262,6 +278,8 @@ Worker tidak langsung timpa Gist — melakukan **read-merge-write**:
 | `brackets` | Merge by `id` + `updatedAt`; `matches[]` dan `stages[]` (termasuk `advancedIds`) browser always wins |
 | `kas` | Merge by `id` + `updatedAt` |
 | `papanTulis` | Merge by `id` + `updatedAt`; `strokes[]` browser always wins (canvas state) |
+| `hitungMundur` | Merge by `id` + `updatedAt` |
+| `rundownAcara` | Merge by `id` + `updatedAt`; `items[]` browser always wins (urutan rundown penting) |
 
 ### Field tambahan terbaru
 
