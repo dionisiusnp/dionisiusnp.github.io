@@ -3936,31 +3936,6 @@ function openModal(mode, ctx){
     setTimeout(()=>document.getElementById('fi-rwd-nama')?.focus(),50);
   }
 
-  else if(mode==='rundown-item-add'||mode==='rundown-item-edit'){
-    const isEdit=mode==='rundown-item-edit';
-    const rwd=(db.rundownAcara||[]).find(r=>r.id===ctx.rundownId);
-    const item=isEdit?(rwd?.items||[]).find(i=>i.id===ctx.itemId):null;
-    title.textContent=isEdit?'Edit Item':'Item Baru';
-    body.innerHTML=`
-      <div class="form-group">
-        <label class="form-label">Nama Acara *</label>
-        <input class="form-input" id="fi-rwdi-judul" placeholder="mis. Sambutan Ketua" value="${esc(item?.judul||'')}">
-      </div>
-      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <label class="form-label">Durasi (menit) *
-          <input class="form-input" id="fi-rwdi-durasi" type="number" min="0" value="${item?.durasi||15}" placeholder="15">
-        </label>
-        <label class="form-label">Jeda setelah (menit)
-          <input class="form-input" id="fi-rwdi-jeda" type="number" min="0" value="${item?.jeda||0}" placeholder="0">
-        </label>
-      </div>
-      <div class="form-group">
-        <label class="form-label">PIC</label>
-        <input class="form-input" id="fi-rwdi-pic" placeholder="Nama penanggung jawab" value="${esc(item?.pic||'')}">
-      </div>
-    `;
-    setTimeout(()=>document.getElementById('fi-rwdi-judul')?.focus(),50);
-  }
 }
 
 function closeModal(){
@@ -4627,23 +4602,6 @@ document.getElementById('modalSave').addEventListener('click',()=>{
     save(); renderRundown(); closeModal();
   }
 
-  else if(mMode==='rundown-item-add'||mMode==='rundown-item-edit'){
-    const judul=document.getElementById('fi-rwdi-judul')?.value.trim();
-    const durasi=parseInt(document.getElementById('fi-rwdi-durasi')?.value)||0;
-    const jeda=parseInt(document.getElementById('fi-rwdi-jeda')?.value)||0;
-    const pic=document.getElementById('fi-rwdi-pic')?.value.trim()||'';
-    if(!judul){ alert('Nama acara wajib diisi.'); return; }
-    const rwd=(db.rundownAcara||[]).find(r=>r.id===mCtx.rundownId);
-    if(!rwd) return;
-    if(!rwd.items) rwd.items=[];
-    if(mMode==='rundown-item-add'){
-      rwd.items.push({id:uid(),judul,durasi,jeda,pic,deleted:false});
-    } else {
-      const item=rwd.items.find(i=>i.id===mCtx.itemId);
-      if(item) Object.assign(item,{judul,durasi,jeda,pic});
-    }
-    touch(rwd); save(); rundownState={id:rwd.id}; renderRundown(); closeModal();
-  }
 });
 
 /* Enter key in modal inputs */
@@ -9353,7 +9311,7 @@ function calcRundownTimes(mulaiAt, items){
   return (items||[]).filter(i=>!i.deleted).map(item=>{
     const start=cur;
     const end=cur+(Number(item.durasi)||0);
-    cur=end+(Number(item.jeda)||0);
+    cur=end;
     return {...item, startMin:start, endMin:end};
   });
 }
@@ -9390,7 +9348,7 @@ function renderRundown(){
     } else {
       rundowns.forEach(r=>{
         const activeItems=(r.items||[]).filter(i=>!i.deleted);
-        const totalMins=activeItems.reduce((s,i)=>s+(Number(i.durasi)||0)+(Number(i.jeda)||0),0);
+        const totalMins=activeItems.reduce((s,i)=>s+(Number(i.durasi)||0),0);
         const startParts=(r.mulaiAt||'08:00').split(':').map(Number);
         const startMins=(startParts[0]||8)*60+(startParts[1]||0);
         const endMins=startMins+totalMins;
@@ -9436,9 +9394,10 @@ function renderRundown(){
 
   const activeItems=(rwd.items||[]).filter(i=>!i.deleted);
   const timed=calcRundownTimes(rwd.mulaiAt,activeItems);
-  const totalMins=activeItems.reduce((s,i)=>s+(Number(i.durasi)||0)+(Number(i.jeda)||0),0);
+  const totalMins=activeItems.reduce((s,i)=>s+(Number(i.durasi)||0),0);
   const startParts=(rwd.mulaiAt||'08:00').split(':').map(Number);
   const endMins=(startParts[0]||8)*60+(startParts[1]||0)+totalMins;
+  const iStyle='width:100%;padding:4px 6px;border:1px solid var(--bd);border-radius:4px;font-size:.78rem;background:var(--surface);color:var(--text);box-sizing:border-box';
 
   // Toolbar
   const toolbar=document.createElement('div');
@@ -9450,13 +9409,12 @@ function renderRundown(){
     <div style="display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--dim);margin-left:auto">
       Mulai: <input id="rwdMulaiInput" type="time" value="${rwd.mulaiAt||'08:00'}" style="font-size:.75rem;border:1px solid var(--bd);border-radius:4px;padding:2px 6px;background:var(--surface);color:var(--text)">
     </div>
-    ${isAdmin?`<button class="notul-topik-add-btn" id="btnAddRwdItem" style="margin:0;width:auto">＋ Item</button>`:''}
   `;
   view.appendChild(toolbar);
 
   // Summary bar
   const summary=document.createElement('div');
-  summary.style='padding:10px 18px;background:rgba(108,111,245,.06);border-bottom:1px solid var(--bd);display:flex;gap:16px;font-size:.75rem;flex-shrink:0;flex-wrap:wrap';
+  summary.style='padding:8px 18px;background:rgba(108,111,245,.06);border-bottom:1px solid var(--bd);display:flex;gap:16px;font-size:.75rem;flex-shrink:0;flex-wrap:wrap';
   summary.innerHTML=`
     <span>📌 <strong>${activeItems.length}</strong> item</span>
     <span>⏱ Total: <strong>${fmtDurasi(totalMins)}</strong></span>
@@ -9464,63 +9422,138 @@ function renderRundown(){
   `;
   view.appendChild(summary);
 
-  // Table
+  // Scrollable body
+  const body=document.createElement('div');
+  body.style='overflow-y:auto;flex:1;display:flex;flex-direction:column';
+
+  // Table existing items
   const tableWrap=document.createElement('div');
-  tableWrap.style='overflow:auto;flex:1;padding:0';
+  tableWrap.style='overflow-x:auto;flex-shrink:0';
   const table=document.createElement('table');
   table.style='width:100%;border-collapse:collapse;font-size:.78rem';
-  const thead=`<thead><tr style="background:var(--surface);border-bottom:2px solid var(--bd);position:sticky;top:0">
-    <th style="padding:8px 12px;text-align:left;color:var(--dim);font-weight:700;width:32px">#</th>
+  const thead=`<thead><tr style="background:var(--surface);border-bottom:2px solid var(--bd)">
+    <th style="padding:8px 12px;text-align:left;color:var(--dim);font-weight:700;width:28px">#</th>
     <th style="padding:8px 12px;text-align:left;color:var(--dim);font-weight:700">Acara</th>
-    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:70px">Durasi</th>
-    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:60px">Jeda</th>
-    <th style="padding:8px 12px;text-align:left;color:var(--dim);font-weight:700;width:100px">PIC</th>
-    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:60px">Mulai</th>
-    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:60px">Selesai</th>
-    ${isAdmin?`<th style="padding:8px 12px;width:60px"></th>`:''}
+    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:80px">Durasi</th>
+    <th style="padding:8px 12px;text-align:left;color:var(--dim);font-weight:700;width:110px">PIC</th>
+    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:58px">Mulai</th>
+    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:58px">Selesai</th>
+    ${isAdmin?`<th style="padding:8px 12px;width:50px"></th>`:''}
   </tr></thead>`;
   let tbody='<tbody>';
   timed.forEach((item,idx)=>{
-    tbody+=`<tr style="border-bottom:1px solid var(--bd);transition:background .1s" onmouseenter="this.style.background='rgba(108,111,245,.04)'" onmouseleave="this.style.background=''">
-      <td style="padding:8px 12px;color:var(--dim)">${idx+1}</td>
-      <td style="padding:8px 12px;font-weight:600;color:var(--text)">${esc(item.judul)}</td>
-      <td style="padding:8px 12px;text-align:center;color:var(--text)">${fmtDurasi(Number(item.durasi)||0)}</td>
-      <td style="padding:8px 12px;text-align:center;color:var(--dim)">${Number(item.jeda)>0?fmtDurasi(Number(item.jeda)):'-'}</td>
-      <td style="padding:8px 12px;color:var(--dim)">${esc(item.pic||'-')}</td>
-      <td style="padding:8px 12px;text-align:center;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums">${minsToTime(item.startMin)}</td>
-      <td style="padding:8px 12px;text-align:center;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums">${minsToTime(item.endMin)}</td>
-      ${isAdmin?`<td style="padding:8px 12px;text-align:center">
-        <button data-edit-rwdi="${item.id}" style="background:none;border:none;cursor:pointer;color:var(--dim);font-size:.75rem;padding:2px 4px" title="Edit">✎</button>
-        <button data-del-rwdi="${item.id}" style="background:none;border:none;cursor:pointer;color:var(--red,#f87171);font-size:.75rem;padding:2px 4px" title="Hapus">✕</button>
-      </td>`:''}
-    </tr>`;
+    if(isAdmin){
+      tbody+=`<tr data-row-id="${item.id}" style="border-bottom:1px solid var(--bd)">
+        <td style="padding:6px 12px;color:var(--dim);font-size:.7rem">${idx+1}</td>
+        <td style="padding:4px 8px"><input data-field="judul" value="${esc(item.judul)}" style="${iStyle}" placeholder="Nama acara"></td>
+        <td style="padding:4px 8px"><input data-field="durasi" type="number" min="1" value="${Number(item.durasi)||0}" style="${iStyle};text-align:center" placeholder="mnt"></td>
+        <td style="padding:4px 8px"><input data-field="pic" value="${esc(item.pic||'')}" style="${iStyle}" placeholder="PIC"></td>
+        <td style="padding:6px 12px;text-align:center;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap">${minsToTime(item.startMin)}</td>
+        <td style="padding:6px 12px;text-align:center;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap">${minsToTime(item.endMin)}</td>
+        <td style="padding:4px 8px;text-align:center"><button data-del-rwdi="${item.id}" style="background:none;border:none;cursor:pointer;color:var(--red,#f87171);font-size:.8rem;padding:4px 6px" title="Hapus">✕</button></td>
+      </tr>`;
+    } else {
+      tbody+=`<tr style="border-bottom:1px solid var(--bd)">
+        <td style="padding:8px 12px;color:var(--dim)">${idx+1}</td>
+        <td style="padding:8px 12px;font-weight:600;color:var(--text)">${esc(item.judul)}</td>
+        <td style="padding:8px 12px;text-align:center">${fmtDurasi(Number(item.durasi)||0)}</td>
+        <td style="padding:8px 12px;color:var(--dim)">${esc(item.pic||'-')}</td>
+        <td style="padding:8px 12px;text-align:center;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums">${minsToTime(item.startMin)}</td>
+        <td style="padding:8px 12px;text-align:center;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums">${minsToTime(item.endMin)}</td>
+      </tr>`;
+    }
   });
-  // Total row
   tbody+=`<tr style="border-top:2px solid var(--bd);background:var(--surface)">
-    <td colspan="2" style="padding:8px 12px;font-weight:800;color:var(--text)">Total</td>
-    <td style="padding:8px 12px;text-align:center;font-weight:800;color:var(--text)">${fmtDurasi(totalMins)}</td>
-    <td colspan="2"></td>
+    <td colspan="2" style="padding:8px 12px;font-weight:800">Total</td>
+    <td style="padding:8px 12px;text-align:center;font-weight:800">${fmtDurasi(totalMins)}</td>
+    <td></td>
     <td style="padding:8px 12px;text-align:center;font-weight:800;color:var(--dim)">${rwd.mulaiAt||'08:00'}</td>
     <td style="padding:8px 12px;text-align:center;font-weight:800;color:var(--accent)">${minsToTime(endMins)}</td>
     ${isAdmin?`<td></td>`:''}
-  </tr>`;
-  tbody+='</tbody>';
+  </tr></tbody>`;
   table.innerHTML=thead+tbody;
   tableWrap.appendChild(table);
-  view.appendChild(tableWrap);
+  body.appendChild(tableWrap);
+
+  // Repeater (admin only)
+  if(isAdmin){
+    const repeater=document.createElement('div');
+    repeater.style='padding:14px 18px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:8px;flex-shrink:0';
+    repeater.innerHTML=`
+      <div style="font-size:.7rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em">＋ Tambah Item</div>
+      <div id="rwdRepeaterRows" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div style="display:flex;gap:8px;margin-top:2px">
+        <button id="btnRwdAddRow" style="padding:5px 14px;border:1px dashed rgba(108,111,245,.4);border-radius:6px;background:transparent;color:var(--accent);font-size:.75rem;cursor:pointer">＋ Baris</button>
+        <button id="btnRwdSaveRows" style="padding:5px 16px;border:none;border-radius:6px;background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;cursor:pointer">Simpan</button>
+      </div>
+    `;
+    body.appendChild(repeater);
+  }
+
+  view.appendChild(body);
 
   // Events
   view.querySelector('#btnRwdBack')?.addEventListener('click',()=>{ rundownState=null; renderRundown(); });
   view.querySelector('#rwdMulaiInput')?.addEventListener('change',e=>{
     rwd.mulaiAt=e.target.value; touch(rwd); save(); renderRundown();
   });
-  view.querySelector('#btnAddRwdItem')?.addEventListener('click',()=>openModal('rundown-item-add',{rundownId:rwd.id}));
-  view.querySelectorAll('[data-edit-rwdi]').forEach(btn=>{
-    btn.addEventListener('click',e=>{
-      e.stopPropagation();
-      openModal('rundown-item-edit',{rundownId:rwd.id,itemId:btn.dataset.editRwdi});
+
+  // Inline edit existing rows
+  if(isAdmin){
+    table.querySelectorAll('[data-row-id]').forEach(tr=>{
+      tr.querySelectorAll('input[data-field]').forEach(inp=>{
+        inp.addEventListener('change',()=>{
+          const item=(rwd.items||[]).find(i=>i.id===tr.dataset.rowId);
+          if(!item) return;
+          const field=inp.dataset.field;
+          item[field]=field==='durasi'?parseInt(inp.value)||0:inp.value.trim();
+          touch(rwd); save(); renderRundown();
+        });
+      });
     });
-  });
+    table.querySelectorAll('[data-del-rwdi]').forEach(btn=>{
+      btn.addEventListener('click',e=>{
+        e.stopPropagation();
+        const item=(rwd.items||[]).find(i=>i.id===btn.dataset.delRwdi);
+        if(item){ Object.assign(item,{deleted:true}); touch(rwd); save(); renderRundown(); }
+      });
+    });
+
+    // Repeater logic
+    const rowsContainer=view.querySelector('#rwdRepeaterRows');
+    function addRepeaterRow(){
+      const row=document.createElement('div');
+      row.style='display:grid;grid-template-columns:1fr 70px 110px 24px;gap:6px;align-items:center';
+      row.innerHTML=`
+        <input class="rr-judul" placeholder="Nama acara" style="${iStyle}">
+        <input class="rr-durasi" type="number" min="1" placeholder="mnt" style="${iStyle};text-align:center">
+        <input class="rr-pic" placeholder="PIC" style="${iStyle}">
+        <button class="rr-del" style="background:none;border:none;cursor:pointer;color:var(--red,#f87171);font-size:.85rem;padding:2px;text-align:center" title="Hapus baris">✕</button>
+      `;
+      row.querySelector('.rr-del').addEventListener('click',()=>row.remove());
+      rowsContainer.appendChild(row);
+      row.querySelector('.rr-judul').focus();
+    }
+    // Start with one empty row
+    addRepeaterRow();
+
+    view.querySelector('#btnRwdAddRow').addEventListener('click',addRepeaterRow);
+    view.querySelector('#btnRwdSaveRows').addEventListener('click',()=>{
+      const rows=rowsContainer.querySelectorAll('div');
+      let saved=0;
+      rows.forEach(row=>{
+        const judul=row.querySelector('.rr-judul')?.value.trim();
+        const durasi=parseInt(row.querySelector('.rr-durasi')?.value)||0;
+        const pic=row.querySelector('.rr-pic')?.value.trim()||'';
+        if(!judul) return;
+        if(!rwd.items) rwd.items=[];
+        rwd.items.push({id:uid(),judul,durasi,pic,deleted:false});
+        saved++;
+      });
+      if(!saved){ alert('Isi minimal satu nama acara.'); return; }
+      touch(rwd); save(); renderRundown();
+    });
+  }
   view.querySelectorAll('[data-del-rwdi]').forEach(btn=>{
     btn.addEventListener('click',e=>{
       e.stopPropagation();
