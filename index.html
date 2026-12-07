@@ -123,11 +123,24 @@ a{text-decoration:none;color:inherit}
 .fab-secondary:hover{border-color:var(--accent);color:var(--accent)}
 .fab-whatsapp{background:#25d366;color:#fff}
 .fab-whatsapp:hover{background:#1ebe57}
+.fab-icon-only:hover{width:46px!important;padding:0!important;gap:0!important}
+.fab-icon-only:hover .fab-label{opacity:0!important;max-width:0!important;margin-left:0!important}
+.fab-icon-only{position:relative}
+.fab-icon-only::after{content:attr(title);position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);background:rgba(0,0,0,.75);color:#fff;font-size:.72rem;padding:4px 10px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.fab-icon-only:hover::after{opacity:1}
 @media(max-width:600px){
   .fab-btn{width:42px;height:42px}
   .fab-btn:hover{width:42px;padding:0;gap:0}
   .fab-btn:hover .fab-label{opacity:0;max-width:0;margin-left:0}
 }
+
+/* MAINTENANCE OVERLAY */
+#maintenanceOverlay{position:fixed;inset:0;z-index:9999;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:32px}
+#maintenanceOverlay .mo-icon{font-size:3.5rem}
+#maintenanceOverlay .mo-title{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+#maintenanceOverlay .mo-ket{color:var(--muted);max-width:480px;line-height:1.6;font-size:.95rem}
+#maintenanceOverlay .mo-cd{font-size:2rem;font-weight:900;letter-spacing:.04em;color:var(--accent);font-variant-numeric:tabular-nums;display:none}
+#maintenanceOverlay .mo-cd-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 
 /* LIGHTBOX */
 .lightbox{display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.85);align-items:center;justify-content:center;backdrop-filter:blur(4px)}
@@ -157,6 +170,15 @@ a{text-decoration:none;color:inherit}
 </style>
 </head>
 <body>
+
+<!-- MAINTENANCE OVERLAY -->
+<div id="maintenanceOverlay">
+  <div class="mo-icon">🔧</div>
+  <div class="mo-title">Sedang Maintenance</div>
+  <div class="mo-ket" id="maintKet"></div>
+  <div class="mo-cd" id="maintCd"></div>
+  <div class="mo-cd-label" id="maintCdLabel" style="display:none">estimasi selesai</div>
+</div>
 
 <!-- NAV -->
 <nav class="nav">
@@ -344,7 +366,7 @@ a{text-decoration:none;color:inherit}
 <div class="fab-group">
   <a href="https://chat.whatsapp.com/CcY82mQXliKHzTBuM0PkNA" target="_blank" rel="noopener" class="fab-btn fab-whatsapp" aria-label="Grup WhatsApp Komunitas"><span class="fab-icon">💬</span><span class="fab-label">Grup WhatsApp</span></a>
   <a href="proyekan/index.html" class="fab-btn fab-secondary" aria-label="Referensi Command"><span class="fab-icon">⌨️</span><span class="fab-label">Referensi Command</span></a>
-  <a href="todolist/index.html" class="fab-btn fab-primary" id="footerKelolaFab" aria-label="Manajemen Aliria"><span class="fab-icon">🏢</span><span class="fab-label">Manajemen Aliria</span></a>
+  <a href="todolist/index.html" class="fab-btn fab-primary fab-icon-only" id="footerKelolaFab" aria-label="Manajemen Aliria" title="Manajemen Aliria"><span class="fab-icon">🏢</span></a>
 </div>
 
 <script>
@@ -355,18 +377,34 @@ a{text-decoration:none;color:inherit}
     const res=await fetch(GIST_RAW+'?t='+Date.now(),{cache:'no-store'});
     if(!res.ok) throw new Error('gist '+res.status);
     const d=await res.json();
+    // maintenance mode check
+    const maint=d.settings?.maintenance||{};
+    if(maint.enabled){
+      const ov=document.getElementById('maintenanceOverlay');
+      ov.style.display='flex';
+      if(maint.keterangan) document.getElementById('maintKet').textContent=maint.keterangan;
+      if(maint.targetAt){
+        const cdEl=document.getElementById('maintCd');
+        const cdLbl=document.getElementById('maintCdLabel');
+        cdEl.style.display='block'; cdLbl.style.display='block';
+        function updateMaintCd(){
+          const rem=new Date(maint.targetAt)-Date.now();
+          if(rem<=0){cdEl.textContent='Segera selesai…';return;}
+          const d2=Math.floor(rem/86400000),h=Math.floor((rem%86400000)/3600000),m=Math.floor((rem%3600000)/60000),s=Math.floor((rem%60000)/1000);
+          cdEl.textContent=(d2>0?d2+'h ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+        }
+        updateMaintCd(); setInterval(updateMaintCd,1000);
+      }
+    }
     if(d&&d.orgName){
-      const fabLabel=document.querySelector('#footerKelolaFab .fab-label');
-      if(fabLabel) fabLabel.textContent='Manajemen '+d.orgName;
+      const fab=document.getElementById('footerKelolaFab');
+      if(fab){ fab.title='Manajemen '+d.orgName; fab.setAttribute('aria-label','Manajemen '+d.orgName); }
     }
     const anggota=(d.kelompoks||[]).find(k=>!k.deleted&&k.name==='ANGGOTA');
     if(anggota&&anggota.jumlah){
       document.getElementById('memberCount').textContent=anggota.jumlah.toLocaleString('id-ID')+'+';
     }
   }catch(e){
-    // fallback: kosongkan agar tidak tampil
-    const fabLabel=document.querySelector('#footerKelolaFab .fab-label');
-    if(fabLabel) fabLabel.textContent='';
     const mc=document.getElementById('memberCount');
     if(mc) mc.textContent='';
   }
