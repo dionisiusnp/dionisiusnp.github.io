@@ -494,8 +494,8 @@ body.is-admin .project-access, body.is-viewer .project-access{display:flex!impor
 .culture-timeline-item.tl-left .culture-tl-acts{justify-content:flex-end}
 .culture-timeline-item.tl-right .culture-tl-acts{justify-content:flex-start}
 .culture-tl-card:hover .culture-tl-acts{display:flex}
-.fab-culture{position:fixed;bottom:24px;right:24px;z-index:200;height:44px;padding:0 20px;border-radius:22px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:.82rem;font-weight:700;letter-spacing:.02em;display:none;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(108,111,245,.4);transition:box-shadow .15s,background .15s;white-space:nowrap}
-.fab-culture:hover{box-shadow:0 6px 24px rgba(108,111,245,.65);background:color-mix(in srgb,var(--accent) 90%,#fff)}
+.fab-culture{position:fixed;bottom:24px;right:24px;z-index:200;height:44px;padding:0 20px;border-radius:22px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:.82rem;font-weight:700;letter-spacing:.02em;display:none;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(108,111,245,.4);transition:box-shadow .15s,background .15s,transform .15s,filter .15s;white-space:nowrap}
+.fab-culture:hover{box-shadow:0 6px 24px rgba(108,111,245,.65);filter:brightness(1.1);transform:translateY(-2px)}
 /* ── Notulensi ── */
 .notul-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .notul-toolbar-title{font-size:.82rem;font-weight:800;flex:1;color:var(--text)}
@@ -769,6 +769,8 @@ body.is-admin .project-access, body.is-viewer .project-access{display:flex!impor
         <button class="nb-feature-item" id="btnSpinnerView"><span class="nb-ico">🎡</span> Spinner</button>
         <button class="nb-feature-item" id="btnBracketView"><span class="nb-ico">🏅</span> Bracket</button>
         <button class="nb-feature-item" id="btnPapanTulisView"><span class="nb-ico">✏️</span> Papan Tulis</button>
+        <button class="nb-feature-item" id="btnHitungMundurView"><span class="nb-ico">⏱</span> Hitung Mundur</button>
+        <button class="nb-feature-item" id="btnRundownView"><span class="nb-ico">📋</span> Rundown</button>
       </div>
     </div>
     <div class="nb-group" id="nbgOrg">
@@ -829,6 +831,8 @@ body.is-admin .project-access, body.is-viewer .project-access{display:flex!impor
       <button class="sb-nav-item" id="sbn-spin"><span class="sb-ico">🎡</span>Spinner</button>
       <button class="sb-nav-item" id="sbn-bra"><span class="sb-ico">🏅</span>Bracket</button>
       <button class="sb-nav-item" id="sbn-ptl"><span class="sb-ico">✏️</span>Papan Tulis</button>
+      <button class="sb-nav-item" id="sbn-hmd"><span class="sb-ico">⏱</span>Hitung Mundur</button>
+      <button class="sb-nav-item" id="sbn-rwd"><span class="sb-ico">📋</span>Rundown</button>
       <div class="sb-nav-label">Organisasi</div>
       <button class="sb-nav-item" id="sbn-org"><span class="sb-ico">🏢</span>Bagan</button>
       <button class="sb-nav-item" id="sbn-kom"><span class="sb-ico">📋</span>Regulasi</button>
@@ -960,6 +964,16 @@ body.is-admin .project-access, body.is-viewer .project-access{display:flex!impor
     <!-- Papan Tulis view -->
     <div id="papanTulisView" style="display:none;flex-direction:column;flex:1;overflow:hidden">
       <div id="papanTulisArea" style="display:flex;flex-direction:column;flex:1;overflow:hidden"></div>
+    </div>
+
+    <!-- Hitung Mundur view -->
+    <div id="hitungMundurView" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="asset-view" id="hitungMundurArea" style="padding:0;display:flex;flex-direction:column;flex:1;overflow:hidden"></div>
+    </div>
+
+    <!-- Rundown Acara view -->
+    <div id="rundownView" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="asset-view" id="rundownArea" style="padding:0;display:flex;flex-direction:column;flex:1;overflow:hidden"></div>
     </div>
 
     <!-- Git Guide view -->
@@ -1550,7 +1564,8 @@ document.getElementById('navOrgName').addEventListener('mouseleave',()=>{
     'sbn-bc':'btnBroadcastView','sbn-lom':'btnLombaView','sbn-per':'btnPersView',
     'sbn-rua':'btnRuanganView','sbn-not':'btnNotulensiView','sbn-ast':'btnAssetView',
     'sbn-inf':'btnInfoView','sbn-set':'btnSettingsView',
-    'sbn-spin':'btnSpinnerView','sbn-bra':'btnBracketView','sbn-kas':'btnKasView','sbn-ptl':'btnPapanTulisView'
+    'sbn-spin':'btnSpinnerView','sbn-bra':'btnBracketView','sbn-kas':'btnKasView','sbn-ptl':'btnPapanTulisView',
+    'sbn-hmd':'btnHitungMundurView','sbn-rwd':'btnRundownView'
   };
   Object.entries(map).forEach(([sbnId,btnId])=>{
     const sbn=document.getElementById(sbnId);
@@ -2198,9 +2213,9 @@ document.getElementById('memberSearchInput').addEventListener('input',function()
 ══════════════════════════════════════════ */
 /* helper: hide all feature views, deactivate all nav buttons */
 function hideAllViews(){
-  ['taskView','orgView','assetView','infoView','settingsView','projectView','cultureView','komunitasView','notulensiView','broadcastView','lombaView','persView','ruanganView','spinnerView','bracketView','gitGuideView','kasView','papanTulisView']
+  ['taskView','orgView','assetView','infoView','settingsView','projectView','cultureView','komunitasView','notulensiView','broadcastView','lombaView','persView','ruanganView','spinnerView','bracketView','gitGuideView','kasView','papanTulisView','hitungMundurView','rundownView']
     .forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
-  ['btnOrgView','btnAssetView','btnInfoView','btnSettingsView','btnProjectView','btnCultureView','btnKomunitasView','btnNotulensiView','btnBroadcastView','btnLombaView','btnPersView','btnRuanganView','btnSpinnerView','btnBracketView','btnKasView','btnPapanTulisView']
+  ['btnOrgView','btnAssetView','btnInfoView','btnSettingsView','btnProjectView','btnCultureView','btnKomunitasView','btnNotulensiView','btnBroadcastView','btnLombaView','btnPersView','btnRuanganView','btnSpinnerView','btnBracketView','btnKasView','btnPapanTulisView','btnHitungMundurView','btnRundownView']
     .forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.remove('active'); });
   document.getElementById('emptyState').style.display='none';
   document.getElementById('fabCulture').style.display='none';
@@ -2493,6 +2508,42 @@ document.getElementById('btnPapanTulisView').addEventListener('click',()=>{
     pv.style.display='flex';
     document.getElementById('btnPapanTulisView').classList.add('active');
     ptlActiveBoardId=null; renderSidebar(); renderPapanTulis();
+  }
+});
+
+document.getElementById('btnHitungMundurView').addEventListener('click',()=>{
+  const hv=document.getElementById('hitungMundurView');
+  const tv=document.getElementById('taskView');
+  const empty=document.getElementById('emptyState');
+  if(hv.style.display!=='none'){
+    hv.style.display='none';
+    document.getElementById('btnHitungMundurView').classList.remove('active');
+    if(activeId){ tv.style.display='flex'; empty.style.display='none'; }
+    else { empty.style.display='flex'; }
+  } else {
+    activeId=null; viewMode='tasks';
+    hideAllViews();
+    hv.style.display='flex';
+    document.getElementById('btnHitungMundurView').classList.add('active');
+    renderSidebar(); renderHitungMundur();
+  }
+});
+
+document.getElementById('btnRundownView').addEventListener('click',()=>{
+  const rv=document.getElementById('rundownView');
+  const tv=document.getElementById('taskView');
+  const empty=document.getElementById('emptyState');
+  if(rv.style.display!=='none'){
+    rv.style.display='none';
+    document.getElementById('btnRundownView').classList.remove('active');
+    if(activeId){ tv.style.display='flex'; empty.style.display='none'; }
+    else { empty.style.display='flex'; }
+  } else {
+    activeId=null; viewMode='tasks';
+    hideAllViews();
+    rv.style.display='flex';
+    document.getElementById('btnRundownView').classList.add('active');
+    rundownState=null; renderSidebar(); renderRundown();
   }
 });
 
@@ -3849,6 +3900,64 @@ function openModal(mode, ctx){
       });
     },50);
   }
+
+  else if(mode==='hitung-mundur-add'){
+    title.textContent='Timer Baru';
+    const def=new Date(); def.setDate(def.getDate()+1); def.setSeconds(0,0);
+    const defStr=def.toISOString().slice(0,16);
+    body.innerHTML=`
+      <div class="form-group">
+        <label class="form-label">Nama Timer *</label>
+        <input class="form-input" id="fi-hmd-nama" placeholder="mis. Pembukaan Acara" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target Waktu *</label>
+        <input class="form-input" id="fi-hmd-target" type="datetime-local" value="${defStr}">
+      </div>
+    `;
+    setTimeout(()=>document.getElementById('fi-hmd-nama')?.focus(),50);
+  }
+
+  else if(mode==='rundown-add'){
+    title.textContent='Rundown Baru';
+    body.innerHTML=`
+      <div class="form-group">
+        <label class="form-label">Nama Rundown *</label>
+        <input class="form-input" id="fi-rwd-nama" placeholder="mis. Rundown ABE 2026" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Waktu Mulai</label>
+        <input class="form-input" id="fi-rwd-mulai" type="time" value="08:00">
+      </div>
+    `;
+    setTimeout(()=>document.getElementById('fi-rwd-nama')?.focus(),50);
+  }
+
+  else if(mode==='rundown-item-add'||mode==='rundown-item-edit'){
+    const isEdit=mode==='rundown-item-edit';
+    const rwd=(db.rundownAcara||[]).find(r=>r.id===ctx.rundownId);
+    const item=isEdit?(rwd?.items||[]).find(i=>i.id===ctx.itemId):null;
+    title.textContent=isEdit?'Edit Item':'Item Baru';
+    body.innerHTML=`
+      <div class="form-group">
+        <label class="form-label">Nama Acara *</label>
+        <input class="form-input" id="fi-rwdi-judul" placeholder="mis. Sambutan Ketua" value="${esc(item?.judul||'')}">
+      </div>
+      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="form-label">Durasi (menit) *
+          <input class="form-input" id="fi-rwdi-durasi" type="number" min="0" value="${item?.durasi||15}" placeholder="15">
+        </label>
+        <label class="form-label">Jeda setelah (menit)
+          <input class="form-input" id="fi-rwdi-jeda" type="number" min="0" value="${item?.jeda||0}" placeholder="0">
+        </label>
+      </div>
+      <div class="form-group">
+        <label class="form-label">PIC</label>
+        <input class="form-input" id="fi-rwdi-pic" placeholder="Nama penanggung jawab" value="${esc(item?.pic||'')}">
+      </div>
+    `;
+    setTimeout(()=>document.getElementById('fi-rwdi-judul')?.focus(),50);
+  }
 }
 
 function closeModal(){
@@ -4490,9 +4599,47 @@ document.getElementById('modalSave').addEventListener('click',()=>{
       Object.assign(b,{nama}); touch(b);
     } else {
       if(!db.papanTulis) db.papanTulis=[];
+      if(!db.hitungMundur) db.hitungMundur=[];
+      if(!db.rundownAcara) db.rundownAcara=[];
       db.papanTulis.push(touch({id:uid(),nama,strokes:[],deleted:false,createdAt:Date.now()}));
     }
     save(); renderPapanTulis(); closeModal();
+  }
+
+  else if(mMode==='hitung-mundur-add'){
+    const nama=document.getElementById('fi-hmd-nama')?.value.trim();
+    const targetAt=document.getElementById('fi-hmd-target')?.value;
+    if(!nama||!targetAt){ alert('Nama dan target waktu wajib diisi.'); return; }
+    if(!db.hitungMundur) db.hitungMundur=[];
+    db.hitungMundur.push(touch({id:uid(),nama,targetAt,deleted:false,createdAt:Date.now()}));
+    save(); renderHitungMundur(); closeModal();
+  }
+
+  else if(mMode==='rundown-add'){
+    const nama=document.getElementById('fi-rwd-nama')?.value.trim();
+    const mulaiAt=document.getElementById('fi-rwd-mulai')?.value||'08:00';
+    if(!nama){ alert('Nama rundown wajib diisi.'); return; }
+    if(!db.rundownAcara) db.rundownAcara=[];
+    db.rundownAcara.push(touch({id:uid(),nama,mulaiAt,items:[],deleted:false,createdAt:Date.now()}));
+    save(); renderRundown(); closeModal();
+  }
+
+  else if(mMode==='rundown-item-add'||mMode==='rundown-item-edit'){
+    const judul=document.getElementById('fi-rwdi-judul')?.value.trim();
+    const durasi=parseInt(document.getElementById('fi-rwdi-durasi')?.value)||0;
+    const jeda=parseInt(document.getElementById('fi-rwdi-jeda')?.value)||0;
+    const pic=document.getElementById('fi-rwdi-pic')?.value.trim()||'';
+    if(!judul){ alert('Nama acara wajib diisi.'); return; }
+    const rwd=(db.rundownAcara||[]).find(r=>r.id===mCtx.rundownId);
+    if(!rwd) return;
+    if(!rwd.items) rwd.items=[];
+    if(mMode==='rundown-item-add'){
+      rwd.items.push({id:uid(),judul,durasi,jeda,pic,deleted:false});
+    } else {
+      const item=rwd.items.find(i=>i.id===mCtx.itemId);
+      if(item) Object.assign(item,{judul,durasi,jeda,pic});
+    }
+    touch(rwd); save(); rundownState={id:rwd.id}; renderRundown(); closeModal();
   }
 });
 
@@ -9108,6 +9255,276 @@ function loadOneSignalSDK(){
   s.defer=true;
   s.onload=()=>initOneSignal();
   document.head.appendChild(s);
+}
+
+/* ══════════════════════════════════════════
+   HITUNG MUNDUR
+══════════════════════════════════════════ */
+let _hmdInterval=null;
+let rundownState=null;
+
+function renderHitungMundur(){
+  const view=document.getElementById('hitungMundurArea');
+  if(!view) return;
+  if(!db.hitungMundur) db.hitungMundur=[];
+  const isAdmin=role==='admin';
+  const timers=(db.hitungMundur||[]).filter(t=>!t.deleted);
+
+  view.innerHTML='';
+
+  const toolbar=document.createElement('div');
+  toolbar.className='notul-toolbar';
+  toolbar.style='padding:12px 18px;border-bottom:1px solid var(--bd);flex-shrink:0;background:var(--surface);transition:background .25s,border-color .25s';
+  toolbar.innerHTML=`<span class="notul-toolbar-title">⏱ Hitung Mundur</span>${isAdmin?`<button class="notul-topik-add-btn" id="btnAddHmd" style="margin:0;width:auto">＋ Timer Baru</button>`:''}`;
+  view.appendChild(toolbar);
+
+  const grid=document.createElement('div');
+  grid.style='display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:18px;overflow-y:auto;flex:1';
+
+  if(!timers.length){
+    grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--dim);font-size:.82rem">${isAdmin?'Belum ada timer. Klik ＋ untuk membuat.':'Belum ada timer aktif.'}</div>`;
+  } else {
+    timers.forEach(t=>{
+      const card=document.createElement('div');
+      card.style='background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px 18px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s';
+      card.dataset.timerId=t.id;
+      const target=new Date(t.targetAt);
+      const isPast=target<=new Date();
+      card.innerHTML=`
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-size:.78rem;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.nama)}</span>
+          ${isAdmin?`<button data-del-hmd="${t.id}" style="background:none;border:none;cursor:pointer;color:var(--dim);font-size:.7rem;padding:2px 4px;flex-shrink:0" title="Hapus">✕</button>`:''}
+        </div>
+        <div class="hmd-display" style="font-size:2.2rem;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:${isPast?'var(--red,#f87171)':'var(--accent)'};text-align:center;line-height:1.1;font-family:monospace">--:--:--</div>
+        <div style="font-size:.7rem;color:var(--dim);text-align:center">${target.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+        ${isPast?`<div style="text-align:center;font-size:.72rem;color:var(--red,#f87171);font-weight:700">⏰ Waktu habis</div>`:''}
+      `;
+      grid.appendChild(card);
+    });
+  }
+  view.appendChild(grid);
+
+  if(_hmdInterval) clearInterval(_hmdInterval);
+  function updateCountdowns(){
+    const now=new Date();
+    document.querySelectorAll('[data-timer-id]').forEach(card=>{
+      const t=(db.hitungMundur||[]).find(x=>x.id===card.dataset.timerId&&!x.deleted);
+      if(!t) return;
+      const diff=new Date(t.targetAt)-now;
+      const disp=card.querySelector('.hmd-display');
+      if(!disp) return;
+      if(diff<=0){
+        disp.textContent='00:00:00';
+        disp.style.color='var(--red,#f87171)';
+      } else {
+        const totalSec=Math.floor(diff/1000);
+        const d=Math.floor(totalSec/86400);
+        const h=Math.floor((totalSec%86400)/3600);
+        const m=Math.floor((totalSec%3600)/60);
+        const s=totalSec%60;
+        if(d>0) disp.textContent=`${d}h ${String(h).padStart(2,'0')}j ${String(m).padStart(2,'0')}m`;
+        else disp.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        disp.style.color='var(--accent)';
+      }
+    });
+  }
+  updateCountdowns();
+  if(timers.length) _hmdInterval=setInterval(updateCountdowns,1000);
+
+  view.querySelector('#btnAddHmd')?.addEventListener('click',()=>openModal('hitung-mundur-add',{}));
+  view.querySelectorAll('[data-del-hmd]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      const t=(db.hitungMundur||[]).find(x=>x.id===btn.dataset.delHmd);
+      if(t){ touch(Object.assign(t,{deleted:true})); save(); renderHitungMundur(); }
+    });
+  });
+}
+
+/* ══════════════════════════════════════════
+   RUNDOWN ACARA
+══════════════════════════════════════════ */
+function calcRundownTimes(mulaiAt, items){
+  const parts=(mulaiAt||'08:00').split(':').map(Number);
+  let cur=(parts[0]||8)*60+(parts[1]||0);
+  return (items||[]).filter(i=>!i.deleted).map(item=>{
+    const start=cur;
+    const end=cur+(Number(item.durasi)||0);
+    cur=end+(Number(item.jeda)||0);
+    return {...item, startMin:start, endMin:end};
+  });
+}
+function minsToTime(mins){
+  const h=Math.floor(mins/60)%24, m=mins%60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+function fmtDurasi(mins){
+  const h=Math.floor(mins/60), m=mins%60;
+  return h>0?(m>0?`${h}j ${m}m`:`${h}j`):`${m}m`;
+}
+
+function renderRundown(){
+  const view=document.getElementById('rundownArea');
+  if(!view) return;
+  if(!db.rundownAcara) db.rundownAcara=[];
+  const isAdmin=role==='admin';
+  view.innerHTML='';
+
+  if(!rundownState){
+    // LIST VIEW
+    const rundowns=(db.rundownAcara||[]).filter(r=>!r.deleted);
+    const toolbar=document.createElement('div');
+    toolbar.className='notul-toolbar';
+    toolbar.style='padding:12px 18px;border-bottom:1px solid var(--bd);flex-shrink:0;background:var(--surface);transition:background .25s,border-color .25s';
+    toolbar.innerHTML=`<span class="notul-toolbar-title">📋 Rundown Acara</span>${isAdmin?`<button class="notul-topik-add-btn" id="btnAddRundown" style="margin:0;width:auto">＋ Rundown Baru</button>`:''}`;
+    view.appendChild(toolbar);
+
+    const grid=document.createElement('div');
+    grid.style='display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:18px;overflow-y:auto;flex:1';
+
+    if(!rundowns.length){
+      grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--dim);font-size:.82rem">${isAdmin?'Belum ada rundown. Klik ＋ untuk membuat.':'Belum ada rundown.'}</div>`;
+    } else {
+      rundowns.forEach(r=>{
+        const activeItems=(r.items||[]).filter(i=>!i.deleted);
+        const totalMins=activeItems.reduce((s,i)=>s+(Number(i.durasi)||0)+(Number(i.jeda)||0),0);
+        const startParts=(r.mulaiAt||'08:00').split(':').map(Number);
+        const startMins=(startParts[0]||8)*60+(startParts[1]||0);
+        const endMins=startMins+totalMins;
+
+        const card=document.createElement('div');
+        card.style='background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .2s';
+        card.onmouseenter=()=>card.style.borderColor='var(--accent)';
+        card.onmouseleave=()=>card.style.borderColor='var(--bd)';
+        card.innerHTML=`
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+            <span style="font-size:.9rem;font-weight:800;color:var(--text)">${esc(r.nama)}</span>
+            ${isAdmin?`<button data-del-rwd="${r.id}" style="background:none;border:none;cursor:pointer;color:var(--dim);font-size:.7rem;padding:2px 4px;flex-shrink:0" title="Hapus">✕</button>`:''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:.75rem;color:var(--dim)">
+            <span>🕐 Mulai: <strong style="color:var(--text)">${r.mulaiAt||'08:00'}</strong></span>
+            <span>📌 ${activeItems.length} item · ${fmtDurasi(totalMins)} total</span>
+            <span>🏁 Estimasi selesai: <strong style="color:var(--accent)">${minsToTime(endMins)}</strong></span>
+          </div>
+        `;
+        card.addEventListener('click',e=>{
+          if(e.target.closest('[data-del-rwd]')) return;
+          rundownState={id:r.id}; renderRundown();
+        });
+        grid.appendChild(card);
+      });
+    }
+    view.appendChild(grid);
+
+    view.querySelector('#btnAddRundown')?.addEventListener('click',()=>openModal('rundown-add',{}));
+    view.querySelectorAll('[data-del-rwd]').forEach(btn=>{
+      btn.addEventListener('click',e=>{
+        e.stopPropagation();
+        const r=(db.rundownAcara||[]).find(x=>x.id===btn.dataset.delRwd);
+        if(r&&confirm('Hapus rundown ini?')){ touch(Object.assign(r,{deleted:true})); save(); renderRundown(); }
+      });
+    });
+    return;
+  }
+
+  // DETAIL VIEW
+  const rwd=(db.rundownAcara||[]).find(r=>r.id===rundownState.id);
+  if(!rwd){ rundownState=null; renderRundown(); return; }
+
+  const activeItems=(rwd.items||[]).filter(i=>!i.deleted);
+  const timed=calcRundownTimes(rwd.mulaiAt,activeItems);
+  const totalMins=activeItems.reduce((s,i)=>s+(Number(i.durasi)||0)+(Number(i.jeda)||0),0);
+  const startParts=(rwd.mulaiAt||'08:00').split(':').map(Number);
+  const endMins=(startParts[0]||8)*60+(startParts[1]||0)+totalMins;
+
+  // Toolbar
+  const toolbar=document.createElement('div');
+  toolbar.className='notul-toolbar';
+  toolbar.style='padding:10px 18px;border-bottom:1px solid var(--bd);flex-shrink:0;background:var(--surface);transition:background .25s,border-color .25s;gap:8px';
+  toolbar.innerHTML=`
+    <button id="btnRwdBack" class="notul-topik-add-btn" style="margin:0;width:auto;background:var(--surface);color:var(--text);border:1px solid var(--bd)">← Kembali</button>
+    <span class="notul-toolbar-title">${esc(rwd.nama)}</span>
+    <div style="display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--dim);margin-left:auto">
+      Mulai: <input id="rwdMulaiInput" type="time" value="${rwd.mulaiAt||'08:00'}" style="font-size:.75rem;border:1px solid var(--bd);border-radius:4px;padding:2px 6px;background:var(--surface);color:var(--text)">
+    </div>
+    ${isAdmin?`<button class="notul-topik-add-btn" id="btnAddRwdItem" style="margin:0;width:auto">＋ Item</button>`:''}
+  `;
+  view.appendChild(toolbar);
+
+  // Summary bar
+  const summary=document.createElement('div');
+  summary.style='padding:10px 18px;background:rgba(108,111,245,.06);border-bottom:1px solid var(--bd);display:flex;gap:16px;font-size:.75rem;flex-shrink:0;flex-wrap:wrap';
+  summary.innerHTML=`
+    <span>📌 <strong>${activeItems.length}</strong> item</span>
+    <span>⏱ Total: <strong>${fmtDurasi(totalMins)}</strong></span>
+    <span>🏁 Estimasi selesai: <strong style="color:var(--accent)">${minsToTime(endMins)}</strong></span>
+  `;
+  view.appendChild(summary);
+
+  // Table
+  const tableWrap=document.createElement('div');
+  tableWrap.style='overflow:auto;flex:1;padding:0';
+  const table=document.createElement('table');
+  table.style='width:100%;border-collapse:collapse;font-size:.78rem';
+  const thead=`<thead><tr style="background:var(--surface);border-bottom:2px solid var(--bd);position:sticky;top:0">
+    <th style="padding:8px 12px;text-align:left;color:var(--dim);font-weight:700;width:32px">#</th>
+    <th style="padding:8px 12px;text-align:left;color:var(--dim);font-weight:700">Acara</th>
+    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:70px">Durasi</th>
+    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:60px">Jeda</th>
+    <th style="padding:8px 12px;text-align:left;color:var(--dim);font-weight:700;width:100px">PIC</th>
+    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:60px">Mulai</th>
+    <th style="padding:8px 12px;text-align:center;color:var(--dim);font-weight:700;width:60px">Selesai</th>
+    ${isAdmin?`<th style="padding:8px 12px;width:60px"></th>`:''}
+  </tr></thead>`;
+  let tbody='<tbody>';
+  timed.forEach((item,idx)=>{
+    tbody+=`<tr style="border-bottom:1px solid var(--bd);transition:background .1s" onmouseenter="this.style.background='rgba(108,111,245,.04)'" onmouseleave="this.style.background=''">
+      <td style="padding:8px 12px;color:var(--dim)">${idx+1}</td>
+      <td style="padding:8px 12px;font-weight:600;color:var(--text)">${esc(item.judul)}</td>
+      <td style="padding:8px 12px;text-align:center;color:var(--text)">${fmtDurasi(Number(item.durasi)||0)}</td>
+      <td style="padding:8px 12px;text-align:center;color:var(--dim)">${Number(item.jeda)>0?fmtDurasi(Number(item.jeda)):'-'}</td>
+      <td style="padding:8px 12px;color:var(--dim)">${esc(item.pic||'-')}</td>
+      <td style="padding:8px 12px;text-align:center;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums">${minsToTime(item.startMin)}</td>
+      <td style="padding:8px 12px;text-align:center;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums">${minsToTime(item.endMin)}</td>
+      ${isAdmin?`<td style="padding:8px 12px;text-align:center">
+        <button data-edit-rwdi="${item.id}" style="background:none;border:none;cursor:pointer;color:var(--dim);font-size:.75rem;padding:2px 4px" title="Edit">✎</button>
+        <button data-del-rwdi="${item.id}" style="background:none;border:none;cursor:pointer;color:var(--red,#f87171);font-size:.75rem;padding:2px 4px" title="Hapus">✕</button>
+      </td>`:''}
+    </tr>`;
+  });
+  // Total row
+  tbody+=`<tr style="border-top:2px solid var(--bd);background:var(--surface)">
+    <td colspan="2" style="padding:8px 12px;font-weight:800;color:var(--text)">Total</td>
+    <td style="padding:8px 12px;text-align:center;font-weight:800;color:var(--text)">${fmtDurasi(totalMins)}</td>
+    <td colspan="2"></td>
+    <td style="padding:8px 12px;text-align:center;font-weight:800;color:var(--dim)">${rwd.mulaiAt||'08:00'}</td>
+    <td style="padding:8px 12px;text-align:center;font-weight:800;color:var(--accent)">${minsToTime(endMins)}</td>
+    ${isAdmin?`<td></td>`:''}
+  </tr>`;
+  tbody+='</tbody>';
+  table.innerHTML=thead+tbody;
+  tableWrap.appendChild(table);
+  view.appendChild(tableWrap);
+
+  // Events
+  view.querySelector('#btnRwdBack')?.addEventListener('click',()=>{ rundownState=null; renderRundown(); });
+  view.querySelector('#rwdMulaiInput')?.addEventListener('change',e=>{
+    rwd.mulaiAt=e.target.value; touch(rwd); save(); renderRundown();
+  });
+  view.querySelector('#btnAddRwdItem')?.addEventListener('click',()=>openModal('rundown-item-add',{rundownId:rwd.id}));
+  view.querySelectorAll('[data-edit-rwdi]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      openModal('rundown-item-edit',{rundownId:rwd.id,itemId:btn.dataset.editRwdi});
+    });
+  });
+  view.querySelectorAll('[data-del-rwdi]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      const item=(rwd.items||[]).find(i=>i.id===btn.dataset.delRwdi);
+      if(item){ Object.assign(item,{deleted:true}); touch(rwd); save(); renderRundown(); }
+    });
+  });
 }
 
 /* ══════════════════════════════════════════
